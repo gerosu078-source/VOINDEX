@@ -1,3 +1,4 @@
+
 package dev.voindex.client
 
 import android.app.Activity
@@ -13,7 +14,7 @@ import android.widget.Toast
 class MainActivity : Activity() {
 
     private val purple = Color.rgb(155, 90, 255)
-    private val background = Color.rgb(13, 12, 20)
+    private val bgColor = Color.rgb(13, 12, 20)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -21,7 +22,7 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(24, 35, 24, 24)
-            setBackgroundColor(background)
+            setBackgroundColor(bgColor)
         }
 
         val title = TextView(this).apply {
@@ -53,7 +54,7 @@ class MainActivity : Activity() {
         addSection(root, "ABOUT")
 
         val info = TextView(this).apply {
-            text = "VOINDEX Client\\nVersion 0.1.0\\nAndroid Edition"
+            text = "VOINDEX Client\nVersion 0.1.0\nAndroid Edition"
             textSize = 14f
             setTextColor(Color.LTGRAY)
             setPadding(12, 12, 12, 12)
