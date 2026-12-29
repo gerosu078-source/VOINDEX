@@ -5,6 +5,7 @@ import android.app.Activity
 import android.os.Bundle
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -16,10 +17,14 @@ class MainActivity : Activity() {
     private val purple = Color.rgb(155, 90, 255)
     private val bgColor = Color.rgb(13, 12, 20)
     private val panelColor = Color.rgb(30, 27, 39)
+    private val muted = Color.rgb(145, 140, 160)
 
     private lateinit var root: LinearLayout
     private lateinit var content: LinearLayout
+    private lateinit var tabs: LinearLayout
+
     private val states = mutableMapOf<String, Boolean>()
+    private val tabButtons = mutableMapOf<String, TextView>()
 
     private var currentTab = "PLAYER"
 
@@ -43,34 +48,34 @@ class MainActivity : Activity() {
 
         val subtitle = TextView(this).apply {
             text = "BEDROCK CLIENT  •  ANDROID"
-            textSize = 12f
-            setTextColor(Color.LTGRAY)
+            textSize = 11f
+            setTextColor(muted)
             gravity = Gravity.CENTER
         }
         root.addView(subtitle)
 
-        val tabs = LinearLayout(this).apply {
+        tabs = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, 25, 0, 15)
+            setPadding(0, 25, 0, 18)
         }
 
         listOf("PLAYER", "VISUALS", "ABOUT").forEach { tab ->
             val button = TextView(this).apply {
                 text = tab
-                textSize = 13f
+                textSize = 12f
                 gravity = Gravity.CENTER
                 typeface = Typeface.DEFAULT_BOLD
-                setPadding(10, 14, 10, 14)
+                setPadding(8, 14, 8, 14)
+
                 setOnClickListener {
                     currentTab = tab
+                    updateTabs()
                     showTab()
                 }
             }
 
-            tabs.addView(
-                button,
-                LinearLayout.LayoutParams(0, -2, 1f)
-            )
+            tabButtons[tab] = button
+            tabs.addView(button, LinearLayout.LayoutParams(0, -2, 1f))
         }
 
         root.addView(tabs)
@@ -78,10 +83,32 @@ class MainActivity : Activity() {
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
+
         root.addView(content)
 
         setContentView(root)
+
+        updateTabs()
         showTab()
+    }
+
+    private fun updateTabs() {
+        tabButtons.forEach { (name, button) ->
+            if (name == currentTab) {
+                button.setTextColor(Color.WHITE)
+                button.background = rounded(purple, 14)
+            } else {
+                button.setTextColor(muted)
+                button.background = rounded(panelColor, 14)
+            }
+        }
+    }
+
+    private fun rounded(color: Int, radius: Int): GradientDrawable {
+        return GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = radius * resources.displayMetrics.density
+        }
     }
 
     private fun showTab() {
@@ -89,7 +116,7 @@ class MainActivity : Activity() {
 
         when (currentTab) {
             "PLAYER" -> {
-                addSection("PLAYER")
+                addSection("PLAYER", "Movement and gameplay")
                 addSwitch("Sprint")
                 addSwitch("Toggle Sneak")
                 addSwitch("Auto Jump")
@@ -97,7 +124,7 @@ class MainActivity : Activity() {
             }
 
             "VISUALS" -> {
-                addSection("VISUALS")
+                addSection("VISUALS", "Interface and information")
                 addSwitch("HUD")
                 addSwitch("Coordinates")
                 addSwitch("FPS Counter")
@@ -105,9 +132,9 @@ class MainActivity : Activity() {
             }
 
             "ABOUT" -> {
-                addSection("ABOUT")
+                addSection("ABOUT", "Information about this client")
                 addInfo("VOINDEX Client")
-                addInfo("Version 0.2.0")
+                addInfo("Version 0.3.0")
                 addInfo("Minecraft Bedrock Edition")
                 addInfo("Android Edition")
                 addInfo("Made with VOINDEX")
@@ -115,21 +142,29 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun addSection(name: String) {
+    private fun addSection(name: String, description: String) {
         val section = TextView(this).apply {
             text = name
-            textSize = 18f
+            textSize = 20f
             setTextColor(purple)
             typeface = Typeface.DEFAULT_BOLD
-            setPadding(0, 15, 0, 18)
+            setPadding(2, 12, 0, 4)
         }
         content.addView(section)
+
+        val desc = TextView(this).apply {
+            text = description
+            textSize = 12f
+            setTextColor(muted)
+            setPadding(2, 0, 0, 16)
+        }
+        content.addView(desc)
     }
 
     private fun addSwitch(name: String) {
         val toggle = Switch(this).apply {
             text = name
-            textSize = 16f
+            textSize = 15f
             setTextColor(Color.WHITE)
             setPadding(8, 12, 8, 12)
             isChecked = states[name] ?: false
@@ -145,26 +180,27 @@ class MainActivity : Activity() {
         }
 
         val card = LinearLayout(this).apply {
-            setBackgroundColor(panelColor)
-            setPadding(10, 2, 10, 2)
-            addView(
-                toggle,
-                LinearLayout.LayoutParams(-1, -2)
-            )
+            setBackground(rounded(panelColor, 16))
+            setPadding(12, 3, 12, 3)
+            addView(toggle, LinearLayout.LayoutParams(-1, -2))
         }
 
         val params = LinearLayout.LayoutParams(-1, -2)
-        params.bottomMargin = 10
+        params.bottomMargin = 12
         content.addView(card, params)
     }
 
     private fun addInfo(value: String) {
         val info = TextView(this).apply {
             text = value
-            textSize = 15f
-            setTextColor(Color.LTGRAY)
-            setPadding(12, 12, 12, 12)
+            textSize = 14f
+            setTextColor(Color.WHITE)
+            setPadding(14, 15, 14, 15)
+            background = rounded(panelColor, 16)
         }
-        content.addView(info)
+
+        val params = LinearLayout.LayoutParams(-1, -2)
+        params.bottomMargin = 10
+        content.addView(info, params)
     }
 }
