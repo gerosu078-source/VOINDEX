@@ -7,166 +7,207 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
-import android.widget.LinearLayout
-import android.widget.TextView
-import android.widget.Switch
-import android.widget.Toast
+import android.widget.*
 
 class MainActivity : Activity() {
 
-    private val purple = Color.rgb(155, 90, 255)
-    private val bgColor = Color.rgb(13, 12, 20)
-    private val panelColor = Color.rgb(30, 27, 39)
-    private val muted = Color.rgb(145, 140, 160)
+    private val purple = Color.rgb(175, 0, 255)
+    private val bg = Color.rgb(12, 10, 17)
+    private val panel = Color.rgb(25, 22, 31)
+    private val muted = Color.rgb(160, 155, 170)
 
     private lateinit var root: LinearLayout
+    private lateinit var sidebar: LinearLayout
     private lateinit var content: LinearLayout
     private lateinit var tabs: LinearLayout
 
-    private val states = mutableMapOf<String, Boolean>()
-    private val tabButtons = mutableMapOf<String, TextView>()
+    private var currentCategory = "Movement"
+    private var currentTab = "Main"
 
-    private var currentTab = "PLAYER"
+    private val states = mutableMapOf<String, Boolean>()
+
+    private val categories = listOf(
+        "Movement", "Combat", "Building", "List",
+        "Visuals", "Hotkeys", "Other", "Info"
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(18, 30, 18, 20)
-            setBackgroundColor(bgColor)
+            setPadding(12, 20, 12, 12)
+            setBackgroundColor(bg)
         }
 
-        val title = TextView(this).apply {
-            text = "VOINDEX"
-            textSize = 32f
-            setTextColor(purple)
+        val header = TextView(this).apply {
+            text = "VOINDEX CLIENT  •  BEDROCK"
+            textSize = 17f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER
+            setPadding(8, 15, 8, 15)
+            background = shape(panel, 12)
         }
-        root.addView(title)
+        root.addView(header)
 
-        val subtitle = TextView(this).apply {
-            text = "BEDROCK CLIENT  •  ANDROID"
-            textSize = 11f
-            setTextColor(muted)
-            gravity = Gravity.CENTER
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, 12, 0, 0)
         }
-        root.addView(subtitle)
+
+        sidebar = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(4, 4, 4, 4)
+            background = shape(panel, 12)
+        }
+
+        body.addView(sidebar, LinearLayout.LayoutParams(
+            dp(112), -1
+        ))
+
+        val right = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(10, 4, 4, 4)
+        }
 
         tabs = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, 25, 0, 18)
+        }
+        right.addView(tabs)
+
+        val scroll = ScrollView(this)
+        content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(2, 12, 2, 12)
         }
 
-        listOf("PLAYER", "VISUALS", "ABOUT").forEach { tab ->
+        scroll.addView(content)
+        right.addView(scroll, LinearLayout.LayoutParams(
+            -1, 0, 1f
+        ))
+
+        body.addView(right, LinearLayout.LayoutParams(
+            0, -1, 1f
+        ))
+
+        root.addView(body, LinearLayout.LayoutParams(
+            -1, 0, 1f
+        ))
+
+        setContentView(root)
+        showSidebar()
+        showContent()
+    }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
+
+    private fun shape(color: Int, radius: Int): GradientDrawable {
+        return GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(radius).toFloat()
+            setStroke(dp(1), purple)
+        }
+    }
+
+    private fun showSidebar() {
+        sidebar.removeAllViews()
+
+        categories.forEach { category ->
             val button = TextView(this).apply {
-                text = tab
-                textSize = 12f
-                gravity = Gravity.CENTER
+                text = category
+                textSize = 13f
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(10, 13, 4, 13)
                 typeface = Typeface.DEFAULT_BOLD
-                setPadding(8, 14, 8, 14)
+                setTextColor(
+                    if (category == currentCategory) Color.WHITE else muted
+                )
+
+                if (category == currentCategory) {
+                    background = shape(purple, 8)
+                }
 
                 setOnClickListener {
-                    currentTab = tab
-                    updateTabs()
-                    showTab()
+                    currentCategory = category
+                    currentTab = "Main"
+                    showSidebar()
+                    showContent()
                 }
             }
 
-            tabButtons[tab] = button
-            tabs.addView(button, LinearLayout.LayoutParams(0, -2, 1f))
-        }
-
-        root.addView(tabs)
-
-        content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-        }
-
-        root.addView(content)
-
-        setContentView(root)
-
-        updateTabs()
-        showTab()
-    }
-
-    private fun updateTabs() {
-        tabButtons.forEach { (name, button) ->
-            if (name == currentTab) {
-                button.setTextColor(Color.WHITE)
-                button.background = rounded(purple, 14)
-            } else {
-                button.setTextColor(muted)
-                button.background = rounded(panelColor, 14)
-            }
+            sidebar.addView(button)
         }
     }
 
-    private fun rounded(color: Int, radius: Int): GradientDrawable {
-        return GradientDrawable().apply {
-            setColor(color)
-            cornerRadius = radius * resources.displayMetrics.density
-        }
-    }
-
-    private fun showTab() {
+    private fun showContent() {
+        tabs.removeAllViews()
         content.removeAllViews()
 
-        when (currentTab) {
-            "PLAYER" -> {
-                addSection("PLAYER", "Movement and gameplay")
-                addSwitch("Sprint")
-                addSwitch("Toggle Sneak")
-                addSwitch("Auto Jump")
-                addSwitch("No Slow")
+        val tabNames = when (currentCategory) {
+            "Movement" -> listOf("Speed", "Other")
+            "Combat" -> listOf("Players", "Mobs", "Other")
+            "Building" -> listOf("Main")
+            "List" -> listOf("All", "Friends", "Bots")
+            "Visuals" -> listOf("Xray", "Free Camera", "Render", "UI")
+            "Hotkeys" -> listOf("Main")
+            "Other" -> listOf("Tweaks", "LAN", "Config")
+            else -> listOf("Main")
+        }
+
+        tabNames.forEach { name ->
+            val tab = TextView(this).apply {
+                text = name
+                textSize = 12f
+                gravity = Gravity.CENTER
+                setPadding(10, 9, 10, 9)
+                setTextColor(Color.WHITE)
+                background = shape(
+                    if (currentTab == name) purple else panel, 8
+                )
+
+                setOnClickListener {
+                    currentTab = name
+                    showContent()
+                }
             }
 
-            "VISUALS" -> {
-                addSection("VISUALS", "Interface and information")
-                addSwitch("HUD")
-                addSwitch("Coordinates")
-                addSwitch("FPS Counter")
-                addSwitch("Interface theme")
-            }
+            val params = LinearLayout.LayoutParams(
+                -2, -2
+            )
+            params.rightMargin = dp(5)
+            tabs.addView(tab, params)
+        }
 
-            "ABOUT" -> {
-                addSection("ABOUT", "Information about this client")
-                addInfo("VOINDEX Client")
-                addInfo("Version 0.3.0")
-                addInfo("Minecraft Bedrock Edition")
-                addInfo("Android Edition")
-                addInfo("Made with VOINDEX")
-            }
+        when (currentCategory) {
+            "Movement" -> movement()
+            "Combat" -> combat()
+            "Building" -> building()
+            "List" -> listSection()
+            "Visuals" -> visuals()
+            "Hotkeys" -> hotkeys()
+            "Other" -> other()
+            "Info" -> info()
         }
     }
 
-    private fun addSection(name: String, description: String) {
-        val section = TextView(this).apply {
-            text = name
-            textSize = 20f
+    private fun heading(text: String) {
+        val view = TextView(this).apply {
+            this.text = text
+            textSize = 15f
             setTextColor(purple)
             typeface = Typeface.DEFAULT_BOLD
-            setPadding(2, 12, 0, 4)
+            setPadding(4, 12, 4, 10)
         }
-        content.addView(section)
-
-        val desc = TextView(this).apply {
-            text = description
-            textSize = 12f
-            setTextColor(muted)
-            setPadding(2, 0, 0, 16)
-        }
-        content.addView(desc)
+        content.addView(view)
     }
 
-    private fun addSwitch(name: String) {
-        val toggle = Switch(this).apply {
+    private fun toggle(name: String) {
+        val sw = Switch(this).apply {
             text = name
-            textSize = 15f
+            textSize = 13f
             setTextColor(Color.WHITE)
-            setPadding(8, 12, 8, 12)
             isChecked = states[name] ?: false
 
             setOnCheckedChangeListener { _, checked ->
@@ -180,27 +221,171 @@ class MainActivity : Activity() {
         }
 
         val card = LinearLayout(this).apply {
-            setBackground(rounded(panelColor, 16))
-            setPadding(12, 3, 12, 3)
-            addView(toggle, LinearLayout.LayoutParams(-1, -2))
+            setPadding(12, 5, 12, 5)
+            background = shape(panel, 10)
+            addView(sw, LinearLayout.LayoutParams(-1, -2))
         }
 
         val params = LinearLayout.LayoutParams(-1, -2)
-        params.bottomMargin = 12
+        params.bottomMargin = dp(8)
         content.addView(card, params)
     }
 
-    private fun addInfo(value: String) {
-        val info = TextView(this).apply {
-            text = value
+    private fun movement() {
+        when (currentTab) {
+            "Speed" -> {
+                heading("Movement Speed")
+                toggle("SpeedHack")
+                toggle("No SlowDown")
+                toggle("No Jump Delay")
+            }
+            else -> {
+                heading("Movement")
+                toggle("Ladder Fly")
+                toggle("Noclip")
+                toggle("Block Fly")
+                toggle("Blink")
+                toggle("OFF Drowning")
+            }
+        }
+    }
+
+    private fun combat() {
+        when (currentTab) {
+            "Players" -> {
+                heading("Player Combat")
+                toggle("KillAura")
+                toggle("HitBox")
+                toggle("Swing")
+                toggle("Rotations")
+                toggle("Hurt Check")
+                toggle("Target Lock")
+            }
+            "Mobs" -> {
+                heading("Mob Combat")
+                toggle("MobAura")
+                toggle("Mob Rotations")
+                toggle("Mob Target Lock")
+            }
+            else -> {
+                heading("Combat Options")
+                toggle("Anti Bot")
+                toggle("Creative/Spectator Check")
+                toggle("Velocity")
+                toggle("Anti Fireball")
+            }
+        }
+    }
+
+    private fun building() {
+        heading("Building")
+        toggle("Scaffold")
+        toggle("No Break Delay")
+        toggle("Auto Tool")
+    }
+
+    private fun listSection() {
+        heading("Player List")
+        toggle("Show Players")
+        toggle("Show Friends")
+        toggle("Show Bots")
+        toggle("Anti Bot")
+    }
+
+    private fun visuals() {
+        when (currentTab) {
+            "Xray" -> {
+                heading("Xray")
+                toggle("Xray")
+                toggle("Xray Camera (Third Person)")
+            }
+            "Free Camera" -> {
+                heading("Camera")
+                toggle("Free Camera")
+            }
+            "Render" -> {
+                heading("Render Settings")
+                toggle("FullBright")
+                toggle("Anti Invisible")
+                toggle("Freelook")
+                toggle("Zoom")
+                toggle("No Blur")
+                toggle("No Weather")
+                toggle("No Fog")
+                toggle("See Hidden Blocks")
+            }
+            else -> {
+                heading("ESP")
+                toggle("ESP Players")
+                toggle("ESP Blocks")
+                toggle("ESP Box")
+                toggle("ESP Line")
+                toggle("Show Position")
+                toggle("Death Position")
+                heading("Interface")
+                toggle("HUD")
+                toggle("Coordinates")
+                toggle("FPS Counter")
+            }
+        }
+    }
+
+    private fun hotkeys() {
+        heading("Hotkeys")
+        toggle("Enable Hotkeys")
+        toggle("Show Key Bindings")
+        toggle("Touch Controls")
+    }
+
+    private fun other() {
+        when (currentTab) {
+            "Tweaks" -> {
+                heading("Tweaks")
+                toggle("Fast Item Drop")
+                toggle("Auto Fish")
+                toggle("Instant Respawn")
+                toggle("Inventory Cleaner")
+            }
+            "LAN" -> {
+                heading("LAN Options")
+                toggle("Server Blink")
+                toggle("Stay Online In Background")
+            }
+            else -> {
+                heading("Configuration")
+                val button = TextView(this).apply {
+                    text = "RESET SETTINGS"
+                    textSize = 13f
+                    gravity = Gravity.CENTER
+                    setTextColor(Color.WHITE)
+                    setPadding(12, 15, 12, 15)
+                    background = shape(panel, 10)
+                    setOnClickListener {
+                        states.clear()
+                        showContent()
+                        Toast.makeText(
+                            this@MainActivity,
+                            "Settings reset",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+                content.addView(button)
+            }
+        }
+    }
+
+    private fun info() {
+        heading("VOINDEX CLIENT")
+        toggle("Show Build Information")
+
+        val text = TextView(this).apply {
+            text = "VOINDEX\nAndroid Edition\nMinecraft Bedrock UI Prototype\nVersion 0.4.0\n\nMenu inspired by Apollon Client."
             textSize = 14f
             setTextColor(Color.WHITE)
-            setPadding(14, 15, 14, 15)
-            background = rounded(panelColor, 16)
+            setPadding(14, 18, 14, 18)
+            background = shape(panel, 12)
         }
-
-        val params = LinearLayout.LayoutParams(-1, -2)
-        params.bottomMargin = 10
-        content.addView(info, params)
+        content.addView(text)
     }
 }
