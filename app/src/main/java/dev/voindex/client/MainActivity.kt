@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.view.View
 import android.view.Gravity
 import android.widget.*
 
@@ -292,44 +293,113 @@ class MainActivity : Activity() {
         toggle("Anti Bot")
     }
 
-    private fun visuals() {
-        when (currentTab) {
-            "Xray" -> {
-                heading("Xray")
-                toggle("Xray")
-                toggle("Xray Camera (Third Person)")
-            }
-            "Free Camera" -> {
-                heading("Camera")
-                toggle("Free Camera")
-            }
-            "Render" -> {
-                heading("Render Settings")
-                toggle("FullBright")
-                toggle("Anti Invisible")
-                toggle("Freelook")
-                toggle("Zoom")
-                toggle("No Blur")
-                toggle("No Weather")
-                toggle("No Fog")
-                toggle("See Hidden Blocks")
-            }
-            else -> {
-                heading("ESP")
-                toggle("ESP Players")
-                toggle("ESP Blocks")
-                toggle("ESP Box")
-                toggle("ESP Line")
-                toggle("Show Position")
-                toggle("Death Position")
-                heading("Interface")
-                toggle("HUD")
-                toggle("Coordinates")
-                toggle("FPS Counter")
-            }
+private fun visuals() {
+    when (currentTab) {
+        "Xray" -> {
+            heading("Xray")
+            toggle("Xray")
+            toggle("Xray Camera (Third Person)")
+        }
+
+        "Free Camera" -> {
+            heading("Camera")
+            toggle("Free Camera")
+        }
+
+        "Render" -> {
+            heading("Render Settings")
+            toggle("FullBright")
+            toggle("Anti Invisible")
+            toggle("Freelook")
+            toggle("Zoom")
+            toggle("No Blur")
+            toggle("No Weather")
+            toggle("No Fog")
+            toggle("See Hidden Blocks")
+        }
+
+        else -> {
+            heading("ESP")
+
+            expandableSection("ESP PLAYER", listOf(
+                "Enable ESP Player",
+                "Player Box",
+                "Player Line",
+                "Player Distance",
+                "Player Nametag",
+                "Player Health"
+            ))
+
+            expandableSection("ESP BLOCKS", listOf(
+                "Enable ESP Blocks",
+                "Block Box",
+                "Block Line"
+            ))
+
+            heading("Interface")
+            toggle("HUD")
+            toggle("Coordinates")
+            toggle("FPS Counter")
+        }
+    }
+}
+
+private fun expandableSection(title: String, options: List<String>) {
+    val expanded = states["section:$title"] ?: false
+
+    val section = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        background = shape(panel, 10)
+    }
+
+    val header = TextView(this).apply {
+        text = title + if (expanded) "  ▼" else "  ▶"
+        textSize = 13f
+        gravity = Gravity.CENTER_VERTICAL
+        typeface = Typeface.DEFAULT_BOLD
+        setTextColor(Color.WHITE)
+        setPadding(14, 15, 12, 15)
+
+        setOnClickListener {
+            states["section:$title"] = !(states["section:$title"] ?: false)
+            showContent()
         }
     }
 
+    section.addView(header)
+
+    val optionsBox = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(8, 0, 8, 8)
+        visibility = if (expanded) View.VISIBLE else View.GONE
+    }
+
+    options.forEach { option ->
+        val sw = Switch(this).apply {
+            text = option
+            textSize = 13f
+            setTextColor(Color.WHITE)
+            isChecked = states[option] ?: false
+
+            setOnCheckedChangeListener { _, checked ->
+                states[option] = checked
+                Toast.makeText(
+                    this@MainActivity,
+                    "$option: ${if (checked) "ON" else "OFF"}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        optionsBox.addView(sw)
+    }
+
+    section.addView(optionsBox)
+
+    val params = LinearLayout.LayoutParams(-1, -2)
+    params.bottomMargin = dp(8)
+    content.addView(section, params)
+}
     private fun hotkeys() {
         heading("Hotkeys")
         toggle("Enable Hotkeys")
